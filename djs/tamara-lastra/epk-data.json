@@ -27,7 +27,7 @@
     },
     "social": {
       "instagram": "https://www.instagram.com/tamaralastra.dj/",
-      "soundcloud": "https://soundcloud.com/tamara-lastra",
+      "soundcloud": "https://soundcloud.com/tamara-guajardo-lastra",
       "facebook": "",
       "spotify": ""
     },
@@ -162,18 +162,32 @@
   ],
   "music": [
     {
+      "id": 3,
+      "title": "Live Set · Jungle Party Chile by BlaxBox 2K24",
+      "type": "set",
+      "url": "https://soundcloud.com/tamara-guajardo-lastra/live-set-jungle-party-chile-by-blaxbox-2k24",
+      "embedUrl": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Ftamara-guajardo-lastra%2Flive-set-jungle-party-chile-by-blaxbox-2k24&color=%2316db57&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"
+    },
+    {
+      "id": 4,
+      "title": "Perfil de SoundCloud",
+      "type": "set",
+      "url": "https://soundcloud.com/tamara-guajardo-lastra",
+      "embedUrl": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Ftamara-guajardo-lastra&color=%2316db57&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"
+    },
+    {
       "id": 1,
-      "title": "Sets",
+      "title": "Sets en SoundCloud",
       "type": "set",
       "url": "https://on.soundcloud.com/fbmjIhzxFlfdNumxq0",
-      "embedUrl": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fon.soundcloud.com%2FfbmjIhzxFlfdNumxq0&color=%2316db57&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"
+      "embedUrl": ""
     },
     {
       "id": 2,
-      "title": "Lanzamientos",
+      "title": "Lanzamientos en SoundCloud",
       "type": "release",
       "url": "https://on.soundcloud.com/lPKFHR5hJwy02zs1oZ",
-      "embedUrl": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fon.soundcloud.com%2FlPKFHR5hJwy02zs1oZ&color=%2316db57&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"
+      "embedUrl": ""
     }
   ],
   "presskit": {
