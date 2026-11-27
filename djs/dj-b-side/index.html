@@ -280,7 +280,7 @@ function ask(mode,done){
         if(r.ok){S.pw=a;dlg.close();say("Contraseña actualizada.")}else{err.textContent=msg(r.error)}
       }else{
         const r=await rpc("epk_check_login",{p_slug:SLUG,p_password:a});
-        if(r.ok){S.pw=a;S.authed=true;dlg.close();if(done)done()}else{err.textContent=msg(r.error)}
+        if(r.ok){S.pw=a;S.authed=true;tracked=scan(EPK);dlg.close();if(done)done()}else{err.textContent=msg(r.error)}
       }
     }catch(x){err.textContent="No se pudo conectar. Revisá tu internet."}
     finally{btn.disabled=false}
@@ -296,7 +296,7 @@ async function publish(){
   if(!S.pw||typeof EPK==="undefined")return;
   try{
     const r=await rpc("epk_save",{p_slug:SLUG,p_password:S.pw,p_data:JSON.parse(JSON.stringify(EPK))});
-    if(r.ok){say("Cambios publicados.");return}
+    if(r.ok){say("Cambios publicados.");cleanup();return}
     if(r.error==="invalid"){S.authed=false;S.pw=""}
     say(r.error==="invalid_data"?"No se pudo publicar: datos inválidos.":msg(r.error)+" Los cambios quedaron solo en este navegador.");
   }catch(x){say("Sin conexión: los cambios quedaron solo en este navegador.")}
@@ -309,4 +309,113 @@ if(adm){
   const bar=adm.querySelector(".adminActions");
   if(bar){const b=document.createElement("button");b.type="button";b.className="btn";b.textContent="Cambiar contraseña";b.onclick=()=>ask("pass");bar.appendChild(b)}
 }
+
+const MAX=9*1024*1024,PUB=SB+"/storage/v1/object/public/epk-photos/";
+let tracked=new Set();
+const scan=o=>{const out=new Set();(function w(v){if(typeof v==="string"){if(v.startsWith(PUB))out.add(v.slice(PUB.length))}else if(Array.isArray(v)){v.forEach(w)}else if(v&&typeof v==="object"){Object.values(v).forEach(w)}})(o);return out};
+const why=f=>{const img=/^image\//.test(f.type)||/(jpe?g|png|webp|heic|heif|gif|avif)$/i.test(f.name);return !img?"no es una imagen":f.size>MAX?"pesa más de 9 MB":""};
+const loadImg=f=>new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("no se pudo leer la imagen"))};im.src=u});
+const toBlob=(c,t,k)=>new Promise(r=>{c.toBlob(r,t,k)});
+async function optimize(file){
+  const im=await loadImg(file);let last=null;
+  for(const side of [1920,1440,1080]){
+    const sc=Math.min(1,side/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");
+    c.width=Math.max(1,Math.round(im.naturalWidth*sc));c.height=Math.max(1,Math.round(im.naturalHeight*sc));
+    c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+    for(const k of [0.82,0.72,0.62,0.5]){
+      let b=await toBlob(c,"image/webp",k);
+      if(!b||b.type!=="image/webp")b=await toBlob(c,"image/jpeg",k);
+      if(!b)throw new Error("no se pudo optimizar");
+      last=b;if(b.size<=450*1024)return b;
+    }
+  }
+  if(last&&last.size<=2*1024*1024)return last;
+  throw new Error("sigue pesando demasiado");
+}
+async function ticket(){
+  const t=await rpc("epk_upload_ticket",{p_slug:SLUG,p_password:S.pw});
+  if(!t.ok)throw new Error(t.error==="limit"?"Ya hay 30 fotos subidas. Quitá alguna y guardá para liberar lugar.":msg(t.error));
+  return t;
+}
+async function upOne(f,t){
+  const b=await optimize(f),id=crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(16).slice(2);
+  const path=SLUG+"/"+t.token+"/"+id+(b.type==="image/webp"?".webp":".jpg");
+  const res=await fetch(SB+"/storage/v1/object/epk-photos/"+path,{method:"POST",headers:{apikey:KEY,"Content-Type":b.type,"x-upsert":"false","cache-control":"max-age=31536000"},body:b});
+  if(!res.ok)throw new Error("Supabase rechazó la subida (HTTP "+res.status+")");
+  return path;
+}
+async function uploadMany(files,st){
+  if(!files.length)return;
+  if(typeof draft==="undefined"||!draft||!Array.isArray(draft.gallery)||typeof capture!=="function"||typeof adminRender!=="function"){say("No se pudo acceder a la galería del editor.");return}
+  const ok=[],skip=[];
+  files.forEach(f=>{const w=why(f);if(w){skip.push(f.name+": "+w)}else{ok.push(f)}});
+  let t;
+  try{st.textContent="Preparando…";t=await ticket()}catch(e){st.textContent=e.message;return}
+  const batch=ok.slice(0,t.remaining);
+  if(ok.length>batch.length)skip.push("solo entran "+t.remaining+" fotos más");
+  const added=[];
+  for(let i=0;i<batch.length;i++){
+    st.textContent="Optimizando y subiendo "+(i+1)+" de "+batch.length+"…";
+    try{added.push(await upOne(batch[i],t))}catch(e){skip.push(batch[i].name+": "+e.message)}
+  }
+  if(added.length){
+    capture();
+    let id=draft.gallery.reduce((m,x)=>Math.max(m,Number(x.id)||0),0);
+    added.forEach(p=>{id+=1;draft.gallery.push({id:id,url:PUB+p,caption:"",category:"prensa",featured:false});tracked.add(p)});
+    adminRender();
+    say(added.length+" foto(s) subida(s). Tocá Guardar y publicar."+(skip.length?" Omitidas: "+skip.join(" · "):""));
+  }else{st.textContent=skip.length?skip.join(" · "):"No se subió ninguna foto."}
+}
+async function cleanup(){
+  try{
+    const cur=scan(EPK),gone=[...tracked].filter(p=>!cur.has(p)&&p.startsWith(SLUG+"/")),failed=[];
+    for(let i=0;i<gone.length;i+=30){
+      const chunk=gone.slice(i,i+30),m=await rpc("epk_mark_photo_delete",{p_slug:SLUG,p_password:S.pw,p_paths:chunk});
+      if(!m.ok){failed.push(...chunk);continue}
+      const res=await fetch(SB+"/storage/v1/object/epk-photos",{method:"DELETE",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({prefixes:chunk})});
+      const done=res.ok?new Set((await res.json()).map(o=>o.name)):new Set();
+      chunk.forEach(p=>{if(!done.has(p))failed.push(p)});
+    }
+    tracked=new Set([...cur,...failed]);
+    if(gone.length)say(failed.length?"Se borraron "+(gone.length-failed.length)+" fotos de Supabase; "+failed.length+" quedaron pendientes.":"Fotos quitadas: "+gone.length+" borradas de Supabase.");
+  }catch(e){}
+}
+const upCss=document.createElement("style");
+upCss.textContent=".epk-up{display:grid;gap:8px;margin:0 0 14px}.epk-up-s{font-size:.85rem;color:#a8a0a0}.epk-up1{margin-top:4px}";
+document.head.appendChild(upCss);
+function mountUp(){
+  const fm=q("#form"),sel=q("#tabs [aria-selected=true]");
+  if(!fm||!sel)return;
+  const name=sel.textContent.trim();
+  if(name==="Galería"&&!fm.querySelector(".epk-up")){
+    const add=fm.querySelector("#addItem");if(!add)return;
+    const box=document.createElement("div");box.className="epk-up";
+    box.innerHTML='<button type="button" class="btn primary">Subir fotos desde el celular</button><input type="file" accept="image/*" multiple hidden><div class="epk-up-s" role="status">Máximo 9 MB por foto y 30 por EPK. Se optimizan solas antes de subir.</div>';
+    const btn=box.querySelector("button"),inp=box.querySelector("input"),st=box.querySelector(".epk-up-s");
+    btn.onclick=()=>inp.click();
+    inp.onchange=()=>{const fl=[...inp.files];inp.value="";uploadMany(fl,st)};
+    add.before(box);
+  }
+  if(name==="Artista"&&!fm.querySelector(".epk-up1")){
+    ["photo","mobilePhoto","bioPhoto"].forEach(n=>{
+      const field=fm.elements[n],lab=field&&field.closest?field.closest("label"):null;
+      if(!lab)return;
+      const b=document.createElement("button"),pk=document.createElement("input");
+      b.type="button";b.className="btn epk-up1";b.textContent="Subir foto";pk.type="file";pk.accept="image/*";pk.hidden=true;
+      b.onclick=()=>pk.click();
+      pk.onchange=async()=>{
+        const f=pk.files[0];pk.value="";if(!f)return;
+        const w=why(f);if(w){say(f.name+": "+w);return}
+        b.disabled=true;b.textContent="Subiendo…";
+        try{const t=await ticket(),p=await upOne(f,t);field.value=PUB+p;tracked.add(p);say("Foto subida. Tocá Guardar y publicar.")}
+        catch(e){say(e.message)}
+        finally{b.disabled=false;b.textContent="Subir foto"}
+      };
+      lab.append(b,pk);
+    });
+  }
+}
+const fmEl=q("#form");
+if(fmEl)new MutationObserver(mountUp).observe(fmEl,{childList:true});
+mountUp();
 })();</script></body></html>
