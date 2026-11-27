@@ -1,0 +1,51 @@
+name: Importar EPK DJ B-SIDE
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-dj-b-side.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extraer y verificar el paquete
+        run: |
+          python3 - <<'PY'
+          import hashlib, re, subprocess, zipfile
+          from pathlib import Path
+          archive = Path('djs/dj-b-side-epk.zip')
+          root = Path('djs/dj-b-side')
+          if root.exists():
+              raise SystemExit('La carpeta de destino ya existe; no se reemplaza.')
+          if subprocess.check_output(['git','hash-object',str(archive)], text=True).strip() != 'beedee68167b2046765f0d98f97416a502d1168a':
+              raise SystemExit('El ZIP no coincide con el revisado.')
+          expected = {'index.html', 'epk-data.json', '.gitignore', 'assets/bio-dj-b-side.txt'}
+          names = ['hero','hero-mobile','press-1','press-2'] + [f'editorial-{i}' for i in range(1,6)] + [f'show-{i}' for i in range(1,7)]
+          expected |= {f'assets/photos/{name}.jpeg' for name in names}
+          with zipfile.ZipFile(archive) as z:
+              data = {name: z.read(f'{root}/{name}') for name in sorted(expected)}
+              for name in ['LEEME.md','vercel-rewrites-propuestos.json']:
+                  data[name] = z.read(name)
+          html = data['index.html'].decode('utf-8')
+          script = re.findall(r'<script(?: [^>]*)?>(.*?)</script>', html, re.S)[-1].encode('utf-8')
+          for name, content in data.items():
+              dest = root / name
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              dest.write_bytes(content)
+          duplicates = {'index-1.html':data['index.html'],'index.html':data['index.html'],'epk-data.json':data['epk-data.json'],'LEEME.md':data['LEEME.md'],'vercel-rewrites-propuestos.json':data['vercel-rewrites-propuestos.json'],'build-check.js':script}
+          for name, content in duplicates.items():
+              p = Path('djs') / name
+              if p.is_file() and p.read_bytes() == content:
+                  subprocess.run(['git','rm','--',str(p)], check=True)
+          PY
+      - name: Commit de importación
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- djs/dj-b-side
+          git commit -m 'Organize DJ B-SIDE EPK under djs/dj-b-side'
+          git push origin HEAD:main
