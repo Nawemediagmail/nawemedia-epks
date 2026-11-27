@@ -1,0 +1,66 @@
+name: Foto de portada de Tamara
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/set-tamara-portada.yml']
+permissions:
+  contents: write
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Pillow
+        run: python3 -m pip install --quiet pillow
+      - name: Renombrar, optimizar y configurar la portada
+        run: |
+          python3 - <<'PY'
+          import json, re, subprocess
+          from pathlib import Path
+          from PIL import Image, ImageOps
+          root = Path('djs/tamara-lastra')
+          photos = root / 'assets/photos'
+          src = photos / 'Documento de Nawel.jpg'
+          if not src.is_file():
+              raise SystemExit('Falta Documento de Nawel.jpg.')
+          hd = photos / 'portada-hd.jpg'
+          subprocess.run(['git', 'mv', str(src), str(hd)], check=True)
+          img = ImageOps.exif_transpose(Image.open(hd)).convert('RGB')
+          if img.height > 1400:
+              img = img.resize((round(img.width * 1400 / img.height), 1400), Image.LANCZOS)
+          img.save(photos / 'portada.jpg', quality=85, optimize=True, progressive=True)
+          data_path = root / 'epk-data.json'
+          data = json.loads(data_path.read_text(encoding='utf-8'))
+          data['artist']['mobilePhoto'] = 'assets/photos/portada.jpg'
+          for g in data['gallery']:
+              if g['url'] == 'assets/photos/editorial-1.jpeg':
+                  g['url'] = 'assets/photos/portada.jpg'
+                  g['caption'] = 'Retrato de cuerpo entero'
+          items = data['presskit']['items']
+          if not any(i['url'] == 'assets/photos/portada-hd.jpg' for i in items):
+              items.append({'id': 4, 'name': 'Foto de portada HD', 'size': '832 KB', 'format': 'JPG', 'url': 'assets/photos/portada-hd.jpg'})
+          text = json.dumps(data, ensure_ascii=False, indent=2)
+          data_path.write_text(text + '\n', encoding='utf-8')
+          html_path = root / 'index.html'
+          html = html_path.read_text(encoding='utf-8')
+          old = 'content="https://www.tamaralastra.com/assets/photos/hero.jpeg"'
+          if html.count(old) != 1:
+              raise SystemExit('No se encontró og:image.')
+          html = html.replace(old, 'content="https://www.tamaralastra.com/assets/photos/portada.jpg"')
+          pattern = re.compile(r'(<script id="epk-data" type="application/json">)(.*?)(</script>)', re.S)
+          if len(pattern.findall(html)) != 1:
+              raise SystemExit('No se encontró el bloque de datos.')
+          safe = text.replace('<', chr(92) + 'u003c')
+          html = pattern.sub(lambda m: m.group(1) + safe + m.group(3), html, count=1)
+          html_path.write_text(html, encoding='utf-8')
+          PY
+      - name: Commit y autoeliminación
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- djs/tamara-lastra
+          git rm -q -- .github/workflows/set-tamara-portada.yml
+          git commit -m 'Set Tamara Lastra full-body cover photo'
+          git push origin HEAD:main
