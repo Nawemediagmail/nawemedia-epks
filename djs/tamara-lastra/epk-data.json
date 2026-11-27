@@ -17,7 +17,7 @@
     ],
     "location": "Santiago · Chile",
     "photo": "assets/photos/hero.jpeg",
-    "mobilePhoto": "assets/photos/editorial-1.jpeg",
+    "mobilePhoto": "assets/photos/portada.jpg",
     "bioPhoto": "assets/photos/bio.jpeg",
     "logo": "assets/logo-white.png",
     "stats": {
@@ -105,8 +105,8 @@
     },
     {
       "id": 7,
-      "url": "assets/photos/editorial-1.jpeg",
-      "caption": "Editorial en estudio",
+      "url": "assets/photos/portada.jpg",
+      "caption": "Retrato de cuerpo entero",
       "category": "lifestyle",
       "featured": false
     },
@@ -199,6 +199,13 @@
         "size": "",
         "format": "TXT",
         "url": "assets/bio-tamara-lastra.txt"
+      },
+      {
+        "id": 4,
+        "name": "Foto de portada HD",
+        "size": "832 KB",
+        "format": "JPG",
+        "url": "assets/photos/portada-hd.jpg"
       }
     ]
   },
