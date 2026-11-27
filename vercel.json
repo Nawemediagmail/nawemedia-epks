@@ -109,6 +109,26 @@
       "source": "/((?!api/).*)",
       "destination": "/djs/dj-b-side/index.html",
       "has": [{ "type": "host", "value": "www.brunosantino.com" }]
+    },
+    {
+      "source": "/assets/:path*",
+      "destination": "/djs/tamara-lastra/assets/:path*",
+      "has": [{ "type": "host", "value": "tamaralastra.com" }]
+    },
+    {
+      "source": "/assets/:path*",
+      "destination": "/djs/tamara-lastra/assets/:path*",
+      "has": [{ "type": "host", "value": "www.tamaralastra.com" }]
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/djs/tamara-lastra/index.html",
+      "has": [{ "type": "host", "value": "tamaralastra.com" }]
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/djs/tamara-lastra/index.html",
+      "has": [{ "type": "host", "value": "www.tamaralastra.com" }]
     }
   ]
 }
