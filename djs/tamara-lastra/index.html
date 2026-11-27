@@ -36,7 +36,7 @@ iframe{display:block;width:100%;height:166px;border:0;margin-top:12px}
 <main id="main" tabindex="-1"></main><footer class="footer"><div class="wrap"><section class="nawe-credit" aria-label="Diseñado por NAWEMEDIA"><a class="nawe-banner" href="https://www.nawemedia.com" target="_blank" rel="noopener"><img src="assets/nawemedia-banner.png" alt="NAWEMEDIA. Este EPK fue diseñado por NAWEMEDIA" loading="lazy" decoding="async"></a><nav class="nawe-links" aria-label="Contacto NAWEMEDIA"><a href="https://www.instagram.com/nawemedia.pro" target="_blank" rel="noopener">Instagram @nawemedia.pro</a><a href="https://www.instagram.com/minimbrenawel" target="_blank" rel="noopener">Instagram @minimbrenawel</a><a href="https://wa.me/541171638306" target="_blank" rel="noopener">WhatsApp +54 11 7163 8306</a><a href="mailto:nawemedia@gmail.com">nawemedia@gmail.com</a><a href="https://www.nawemedia.com" target="_blank" rel="noopener">www.nawemedia.com</a></nav></section><a class="footer-by" href="https://nawemedia.com" target="_blank" rel="noopener">EPK by <strong>NAWEMEDIA</strong></a></div></footer>
 <button class="btn gear" id="gear" aria-label="Abrir editor local" title="Editor local">⚙</button><div id="toast" class="toast" role="status" hidden></div>
 <dialog id="lightbox" aria-label="Visor de fotos"><div class="bar2"><button class="btn" id="prev" aria-label="Foto anterior">←</button><button class="btn" id="next" aria-label="Foto siguiente">→</button><button class="btn" id="closePhoto">Cerrar</button></div><img id="lbImage" alt=""><p id="lbCaption"></p></dialog>
-<dialog id="admin" class="editor" aria-labelledby="admTitle"><div class="bar2"><h2 id="admTitle">Editor del EPK</h2><button class="btn" id="closeAdmin">Cerrar</button></div><p class="muted">Modo local: los cambios se guardan en este navegador. Exportar HTML no publica cambios en internet.</p><div id="tabs" role="tablist" aria-label="Secciones del editor"></div><form id="form" role="tabpanel"></form><div class="actions adminActions"><button class="btn primary" type="submit" form="form">Guardar local</button><button class="btn" id="export">Exportar HTML</button></div></dialog>
+<dialog id="admin" class="editor" aria-labelledby="admTitle"><div class="bar2"><h2 id="admTitle">Editor del EPK</h2><button class="btn" id="closeAdmin">Cerrar</button></div><p class="muted">Los cambios se publican al guardar. Para entrar se pide la contraseña de este EPK.</p><div id="tabs" role="tablist" aria-label="Secciones del editor"></div><form id="form" role="tabpanel"></form><div class="actions adminActions"><button class="btn primary" type="submit" form="form">Guardar local</button><button class="btn" id="export">Exportar HTML</button></div></dialog>
 <script id="epk-data" type="application/json">{
   "artist": {
     "prefix": "DJ",
@@ -327,7 +327,7 @@ function group(){return tab===4?draft.presskit:draft}
 function adminRender(){$('#tabs').innerHTML=keys.map((k,i)=>`<button id="tab${i}" class="btn" type="button" role="tab" data-tab="${i}" aria-controls="form" aria-selected="${i===tab}">${k}</button>`).join('');form.setAttribute('aria-labelledby','tab'+tab);
  if(tab===0){const a=draft.artist;const fv={...a};for(const k of listKeys)fv[k]=lines(a[k]).join(k==='bio'?'\n\n':k==='genre'?', ':'\n');form.innerHTML=`<div class="formrow">${artistFields.map(f=>field(f,fv[f[0]])).join('')}${Object.entries(a.stats).map(([k,v])=>field(F(k,`Estadística: ${k}`),v,'stat-')).join('')}${Object.entries(a.social).map(([k,v])=>field(F(k,`Red: ${k}`),v,'social-')).join('')}</div>`}
  else if(grids[tab]){const [key,label,fs]=grids[tab];form.innerHTML=(tab===4?field(F('description','Descripción','textarea'),draft.presskit.description):'')+group()[key].map((x,i)=>`<fieldset><legend>${label} ${i+1}</legend><div class="formrow">${fs.map(f=>field(f,x[f[0]],i+'-')).join('')}</div><button class="btn" type="button" data-remove="${i}">Eliminar</button></fieldset>`).join('')+`<button class="btn" type="button" id="addItem">Agregar ${label.toLowerCase()}</button>`}
- else form.innerHTML='<h3>Publicación</h3><ol><li>Editá el contenido.</li><li>Guardá y revisá el resultado local.</li><li>Exportá el HTML.</li><li>Reemplazá index.html y conservá assets/ en la misma carpeta.</li><li>Verificá el despliegue en Vercel y el dominio en Cloudflare.</li></ol><p class="muted">Este editor no autentica contra un servidor. No tiene acceso de escritura a GitHub o Supabase ni contiene contraseñas.</p>'}
+ else form.innerHTML='<h3>Publicación</h3><ol><li>Editá el contenido.</li><li>Guardá y revisá el resultado local.</li><li>Exportá el HTML.</li><li>Reemplazá index.html y conservá assets/ en la misma carpeta.</li><li>Verificá el despliegue en Vercel y el dominio en Cloudflare.</li></ol><p class="muted">El acceso se valida en el servidor y la contraseña nunca se guarda en esta página. Se cambia con el botón Cambiar contraseña.</p>'}
 function capture(){const d=new FormData(form);const val=(k,t)=>t==='checkbox'?d.has(k):String(d.get(k)??'').trim();if(tab===0){const a=draft.artist;for(const [k,,t] of artistFields){let v=val(k,t);a[k]=k==='genre'?v.split(',').map(x=>x.trim()).filter(Boolean):k==='bio'?v.split(/\n\s*\n/).filter(Boolean):listKeys.includes(k)?v.split('\n').map(x=>x.trim()).filter(Boolean):v}for(const k of Object.keys(a.stats))a.stats[k]=val('stat-'+k);for(const k of Object.keys(a.social))a.social[k]=val('social-'+k)}else if(grids[tab]){const [key,,fs]=grids[tab];group()[key].forEach((x,i)=>fs.forEach(([k,,t])=>{x[k]=val(i+'-'+k,t)}));if(tab===4)draft.presskit.description=val('description')}}
 function openEditor(){draft=clone(EPK);tab=0;adminRender();admin.showModal()}
 $('#gear').onclick=openEditor;$('#closeAdmin').onclick=()=>admin.close();document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false);if(e.ctrlKey&&e.altKey&&e.code==='KeyA'&&!admin.open&&!lb.open){e.preventDefault();openEditor()}});
@@ -337,4 +337,61 @@ function apply(){capture();if(!draft.artist.name){toast('Falta el nombre del art
 form.onsubmit=e=>{e.preventDefault();if(!apply())return;try{localStorage.setItem(KEY,JSON.stringify(EPK));admin.close();toast('Cambios guardados en este navegador.')}catch{admin.close();toast('Sin almacenamiento local. Usá Exportar HTML.')}};
 function exportHTML(){if(!form.reportValidity()||!apply())return;const doc=document.documentElement.cloneNode(true);doc.querySelector('#epk-data').textContent=JSON.stringify(EPK,null,2).replace(/</g,'\\u003c');doc.querySelector('title').textContent=EPK.artist.name+' — Electronic Press Kit';for(const selector of ['#main','#tabs','#form'])doc.querySelector(selector).innerHTML='';doc.querySelector('#brand').textContent='';for(const el of doc.querySelectorAll('dialog'))el.removeAttribute('open');doc.querySelector('#lbImage').removeAttribute('src');doc.querySelector('#lbCaption').textContent='';doc.querySelector('#toast').hidden=true;doc.querySelector('#navlinks').classList.remove('open');doc.querySelector('#hamb').setAttribute('aria-expanded','false');const blob=new Blob(['<!DOCTYPE html>\n'+doc.outerHTML],{type:'text/html;charset=utf-8'});const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='index.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);admin.close();toast('HTML exportado. Conservá la carpeta assets/.')}
 $('#export').onclick=exportHTML;renderAll();
-</script></body></html>
+</script><script id="epk-supabase">(function(){"use strict";
+const SB="https://qbpjuuesgsrotsagorcr.supabase.co",KEY="sb_publishable_HG3_rBYqqHIZHSfXVlaARA_clc2nNOf",SLUG="tamara-lastra",S={pw:"",authed:false};
+const q=s=>document.querySelector(s);
+const say=t=>{try{if(typeof toast==="function")return toast(t)}catch(e){}alert(t)};
+const rpc=(fn,body)=>fetch(SB+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"Content-Type":"application/json",apikey:KEY},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()});
+const msg=e=>e==="locked"?"Demasiados intentos fallidos. Probá de nuevo en 15 minutos.":e==="invalid"?"Contraseña incorrecta.":e==="weak_password"?"La contraseña debe tener al menos 8 caracteres.":"No se pudo completar la acción.";
+const valid=d=>d&&typeof d==="object"&&d.artist&&d.artist.name&&Array.isArray(d.gallery)&&Array.isArray(d.music)&&Array.isArray(d.shows)&&d.presskit&&Array.isArray(d.presskit.items);
+rpc("epk_load",{p_slug:SLUG}).then(d=>{if(!valid(d)||typeof EPK==="undefined"||typeof renderAll!=="function")return;Object.keys(EPK).forEach(k=>{delete EPK[k]});Object.assign(EPK,d);renderAll()}).catch(()=>{});
+const css=document.createElement("style");
+css.textContent="#epkAuth{border:1px solid var(--border-crimson,var(--accent,#fff));border-radius:16px;background:#0d090a;color:#fff;width:min(92vw,380px);padding:22px}#epkAuth::backdrop{background:#000d}#epkAuth h2{margin:0 0 6px;font-size:1.2rem}#epkAuth p{margin:0 0 14px;color:#a8a0a0;font-size:.85rem}#epkAuth input{width:100%;margin:6px 0;padding:10px;border:1px solid #ffffff44;border-radius:8px;background:#140d0e;color:#fff}#epkAuth .err{color:#ff7a7a;min-height:1.4em;font-size:.85rem}#epkAuth .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:10px}";
+document.head.appendChild(css);
+const dlg=document.createElement("dialog");dlg.id="epkAuth";document.body.appendChild(dlg);
+function ask(mode,done){
+  const pw=mode==="pass";
+  dlg.innerHTML='<form id="epkAuthForm"><h2>'+(pw?"Cambiar contraseña":"Acceso al editor")+"</h2><p>"+(pw?"Mínimo 8 caracteres.":"Ingresá la contraseña de este EPK.")+"</p>"+(pw?'<input type="password" name="a" placeholder="Nueva contraseña" autocomplete="new-password" required minlength="8"><input type="password" name="b" placeholder="Repetir contraseña" autocomplete="new-password" required minlength="8">':'<input type="password" name="a" placeholder="Contraseña" autocomplete="current-password" required>')+'<div class="err" role="alert"></div><div class="acts"><button class="btn" type="button" data-x>Cancelar</button><button class="btn primary" type="submit">'+(pw?"Guardar":"Entrar")+"</button></div></form>";
+  const f=dlg.querySelector("form"),err=dlg.querySelector(".err");
+  dlg.querySelector("[data-x]").onclick=()=>dlg.close();
+  f.onsubmit=async e=>{
+    e.preventDefault();
+    const a=f.elements.a.value,b=f.elements.b?f.elements.b.value:"",btn=f.querySelector("[type=submit]");
+    err.textContent="";btn.disabled=true;
+    try{
+      if(pw){
+        if(a!==b){err.textContent="Las contraseñas no coinciden.";return}
+        const r=await rpc("epk_change_password",{p_slug:SLUG,p_old:S.pw,p_new:a});
+        if(r.ok){S.pw=a;dlg.close();say("Contraseña actualizada.")}else{err.textContent=msg(r.error)}
+      }else{
+        const r=await rpc("epk_check_login",{p_slug:SLUG,p_password:a});
+        if(r.ok){S.pw=a;S.authed=true;dlg.close();if(done)done()}else{err.textContent=msg(r.error)}
+      }
+    }catch(x){err.textContent="No se pudo conectar. Revisá tu internet."}
+    finally{btn.disabled=false}
+  };
+  dlg.showModal();f.elements.a.focus();
+}
+const show=HTMLDialogElement.prototype.showModal;
+HTMLDialogElement.prototype.showModal=function(){
+  if(this.id==="admin"&&!S.authed){ask("login",()=>show.call(this));return}
+  return show.call(this);
+};
+async function publish(){
+  if(!S.pw||typeof EPK==="undefined")return;
+  try{
+    const r=await rpc("epk_save",{p_slug:SLUG,p_password:S.pw,p_data:JSON.parse(JSON.stringify(EPK))});
+    if(r.ok){say("Cambios publicados.");return}
+    if(r.error==="invalid"){S.authed=false;S.pw=""}
+    say(r.error==="invalid_data"?"No se pudo publicar: datos inválidos.":msg(r.error)+" Los cambios quedaron solo en este navegador.");
+  }catch(x){say("Sin conexión: los cambios quedaron solo en este navegador.")}
+}
+const fm=q("#form");
+if(fm)fm.addEventListener("submit",()=>{setTimeout(publish,0)});
+const adm=q("#admin");
+if(adm){
+  const sb=adm.querySelector("button[type=submit]");if(sb)sb.textContent="Guardar y publicar";
+  const bar=adm.querySelector(".adminActions");
+  if(bar){const b=document.createElement("button");b.type="button";b.className="btn";b.textContent="Cambiar contraseña";b.onclick=()=>ask("pass");bar.appendChild(b)}
+}
+})();</script></body></html>
