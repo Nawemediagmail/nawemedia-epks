@@ -24,7 +24,7 @@
     },
     "social": {
       "instagram": "https://www.instagram.com/b_side_dj_/",
-      "soundcloud": "https://on.soundcloud.com/dUuWnwfcJbKbVD8ESS",
+      "soundcloud": "https://soundcloud.com/bruno_quero",
       "facebook": "https://www.facebook.com/share/1JP9Db25ow/",
       "spotify": ""
     },
@@ -142,31 +142,31 @@
   "music": [
     {
       "id": 1,
-      "title": "Set 01",
+      "title": "KIKI KLUB · São Paulo, Brasil · Welcome 2026",
       "type": "set",
-      "url": "https://on.soundcloud.com/zO65DMBm3jvosbRU6N",
-      "embedUrl": ""
+      "url": "https://soundcloud.com/bruno_quero/rec014",
+      "embedUrl": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A2243496416&color=%235e30eb&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"
     },
     {
       "id": 2,
-      "title": "Set 02",
+      "title": "Candyland Super Bowl · B2B Tamara Lastra",
       "type": "set",
-      "url": "https://on.soundcloud.com/sbyXqtR8YbiHzibpAy",
-      "embedUrl": ""
+      "url": "https://soundcloud.com/bruno_quero/candyland-super-bowl",
+      "embedUrl": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A1985404119&color=%235e30eb&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"
     },
     {
       "id": 3,
-      "title": "Set 03",
+      "title": "Infinity Festa · Live Set",
       "type": "set",
-      "url": "https://on.soundcloud.com/lyQEuJXTkcucFwDtOB",
-      "embedUrl": ""
+      "url": "https://soundcloud.com/bruno_quero/infinity-festa_bside-live-set",
+      "embedUrl": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A2119025742&color=%235e30eb&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"
     },
     {
       "id": 4,
-      "title": "Set 04",
+      "title": "Candyland Party Messiah · Live Set",
       "type": "set",
-      "url": "https://on.soundcloud.com/6SI9N2hzNc9U2j1yX0",
-      "embedUrl": ""
+      "url": "https://soundcloud.com/bruno_quero/candyland-party-messiah-live-set-by-bsidewav",
+      "embedUrl": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A1822798332&color=%235e30eb&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"
     }
   ],
   "presskit": {
