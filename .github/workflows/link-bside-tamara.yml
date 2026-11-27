@@ -1,0 +1,62 @@
+name: Enlazar EPK de B-SIDE y Tamara
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/link-bside-tamara.yml']
+permissions:
+  contents: write
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Agregar el set compartido y los enlaces
+        run: |
+          python3 - <<'PY'
+          import json, re
+          from pathlib import Path
+          OLD = r'''${ext(x.url,'Abrir en SoundCloud')}</div>${p?'''
+          NEW = r'''<div class="actions">${ext(x.url,'Abrir en SoundCloud')}${x.collab?ext(x.collab.url,'EPK de '+x.collab.name):''}</div></div>${p?'''
+          SET_URL = 'https://soundcloud.com/bruno_quero/candyland-super-bowl'
+          def patch(folder, mutate):
+              root = Path('djs') / folder
+              data_path = root / 'epk-data.json'
+              data = json.loads(data_path.read_text(encoding='utf-8'))
+              mutate(data)
+              text = json.dumps(data, ensure_ascii=False, indent=2)
+              data_path.write_text(text + '\n', encoding='utf-8')
+              html_path = root / 'index.html'
+              html = html_path.read_text(encoding='utf-8')
+              if html.count(OLD) != 1:
+                  raise SystemExit('No se encontró el bloque de música en ' + folder)
+              html = html.replace(OLD, NEW, 1)
+              pattern = re.compile(r'(<script id="epk-data" type="application/json">)(.*?)(</script>)', re.S)
+              if len(pattern.findall(html)) != 1:
+                  raise SystemExit('No se encontró el bloque de datos en ' + folder)
+              safe = text.replace('<', chr(92) + 'u003c')
+              html = pattern.sub(lambda m: m.group(1) + safe + m.group(3), html, count=1)
+              html_path.write_text(html, encoding='utf-8')
+          def tamara(data):
+              player = 'https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A1985404119&color=%2316db57&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false'
+              if any(m['url'] == SET_URL for m in data['music']):
+                  raise SystemExit('El set ya existe en Tamara.')
+              next_id = max(m['id'] for m in data['music']) + 1
+              data['music'].append({'id': next_id, 'title': 'Candyland Super Bowl · B2B DJ B-SIDE', 'type': 'set', 'url': SET_URL, 'embedUrl': player, 'collab': {'name': 'DJ B-SIDE', 'url': 'https://www.brunosantino.com/'}})
+          def bside(data):
+              found = [m for m in data['music'] if m['url'] == SET_URL]
+              if not found:
+                  raise SystemExit('No se encontró el set en B-SIDE.')
+              found[0]['collab'] = {'name': 'Tamara Lastra', 'url': 'https://www.tamaralastra.com/'}
+          patch('tamara-lastra', tamara)
+          patch('dj-b-side', bside)
+          PY
+      - name: Commit y autoeliminación
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- djs/tamara-lastra djs/dj-b-side
+          git rm -q -- .github/workflows/link-bside-tamara.yml
+          git commit -m 'Cross-link DJ B-SIDE and Tamara Lastra EPKs'
+          git push origin HEAD:main
