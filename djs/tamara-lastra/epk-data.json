@@ -109,6 +109,55 @@
       "caption": "Editorial en estudio",
       "category": "lifestyle",
       "featured": false
+    },
+    {
+      "id": 8,
+      "url": "assets/photos/IMG-20261127-WA0016.jpg",
+      "caption": "Presentación 1",
+      "category": "shows",
+      "featured": false
+    },
+    {
+      "id": 9,
+      "url": "assets/photos/IMG-20261127-WA0017.jpg",
+      "caption": "Presentación 2",
+      "category": "shows",
+      "featured": false
+    },
+    {
+      "id": 10,
+      "url": "assets/photos/IMG-20261127-WA0018.jpg",
+      "caption": "Presentación 3",
+      "category": "shows",
+      "featured": false
+    },
+    {
+      "id": 11,
+      "url": "assets/photos/IMG-20261127-WA0020.jpg",
+      "caption": "Presentación 4",
+      "category": "shows",
+      "featured": false
+    },
+    {
+      "id": 12,
+      "url": "assets/photos/IMG-20261127-WA0021.jpg",
+      "caption": "Presentación 5",
+      "category": "shows",
+      "featured": false
+    },
+    {
+      "id": 13,
+      "url": "assets/photos/IMG-20261127-WA0023.jpg",
+      "caption": "Presentación 6",
+      "category": "shows",
+      "featured": false
+    },
+    {
+      "id": 14,
+      "url": "assets/photos/IMG-20261127-WA0024.jpg",
+      "caption": "Presentación 7",
+      "category": "shows",
+      "featured": false
     }
   ],
   "music": [
@@ -117,14 +166,14 @@
       "title": "Sets",
       "type": "set",
       "url": "https://on.soundcloud.com/fbmjIhzxFlfdNumxq0",
-      "embedUrl": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fon.soundcloud.com%2FfbmjIhzxFlfdNumxq0&color=%23bd00ad&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"
+      "embedUrl": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fon.soundcloud.com%2FfbmjIhzxFlfdNumxq0&color=%2316db57&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"
     },
     {
       "id": 2,
       "title": "Lanzamientos",
       "type": "release",
       "url": "https://on.soundcloud.com/lPKFHR5hJwy02zs1oZ",
-      "embedUrl": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fon.soundcloud.com%2FlPKFHR5hJwy02zs1oZ&color=%23bd00ad&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"
+      "embedUrl": "https://w.soundcloud.com/player/?url=https%3A%2F%2Fon.soundcloud.com%2FlPKFHR5hJwy02zs1oZ&color=%2316db57&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"
     }
   ],
   "presskit": {
