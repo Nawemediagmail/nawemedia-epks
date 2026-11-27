@@ -1,0 +1,42 @@
+[
+  {
+    "source": "/assets/:path*",
+    "destination": "/djs/dj-b-side/assets/:path*",
+    "has": [
+      {
+        "type": "host",
+        "value": "brunosantino.com"
+      }
+    ]
+  },
+  {
+    "source": "/assets/:path*",
+    "destination": "/djs/dj-b-side/assets/:path*",
+    "has": [
+      {
+        "type": "host",
+        "value": "www.brunosantino.com"
+      }
+    ]
+  },
+  {
+    "source": "/((?!api/).*)",
+    "destination": "/djs/dj-b-side/index.html",
+    "has": [
+      {
+        "type": "host",
+        "value": "brunosantino.com"
+      }
+    ]
+  },
+  {
+    "source": "/((?!api/).*)",
+    "destination": "/djs/dj-b-side/index.html",
+    "has": [
+      {
+        "type": "host",
+        "value": "www.brunosantino.com"
+      }
+    ]
+  }
+]

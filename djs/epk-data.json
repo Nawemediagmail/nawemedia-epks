@@ -1,0 +1,194 @@
+{
+  "artist": {
+    "name": "DJ B-SIDE",
+    "genre": [
+      "Tech House",
+      "Circuit",
+      "Tribal House",
+      "Afro House"
+    ],
+    "bio": [
+      "DJ B-SIDE nació en Santiago de Chile y debutó como DJ en 2019. Su primer acercamiento a las tornamesas fue en 2015, cuando empezó a frecuentar clubes de música electrónica y descubrió cómo una mezcla podía contar una historia.",
+      "Su sonido recorre el Tech House, el Circuit, el Tribal House y el Afro House. En cabina combina ritmos enérgicos con cambios de textura y melodía para construir una atmósfera propia en cada set.",
+      "Brasil fue su primera experiencia fuera de Chile. Su trayectoria reúne alrededor de 100 presentaciones entre ambos países.",
+      "Entre los clubes y fiestas que figuran en su recorrido están Candyland Party, Mestizo, Blaxx Box, KIKI Club, Club Berlín, Nitro Party y Nación Tribal."
+    ],
+    "location": "Santiago · Chile",
+    "photo": "assets/photos/hero.jpeg",
+    "mobilePhoto": "assets/photos/hero-mobile.jpeg",
+    "bioPhoto": "assets/photos/hero-mobile.jpeg",
+    "stats": {
+      "debut": "2019",
+      "shows": "≈100",
+      "countries": "2"
+    },
+    "social": {
+      "instagram": "https://www.instagram.com/b_side_dj_/",
+      "soundcloud": "https://on.soundcloud.com/dUuWnwfcJbKbVD8ESS",
+      "facebook": "https://www.facebook.com/share/1JP9Db25ow/",
+      "spotify": ""
+    },
+    "contact": "brunoquero.a@gmail.com",
+    "whatsapp": "+56957801984"
+  },
+  "shows": [],
+  "gallery": [
+    {
+      "id": 1,
+      "url": "assets/photos/hero.jpeg",
+      "caption": "Retrato con lentes sobre bloques blancos",
+      "category": "prensa",
+      "featured": false
+    },
+    {
+      "id": 2,
+      "url": "assets/photos/hero-mobile.jpeg",
+      "caption": "Retrato frontal de estudio",
+      "category": "prensa",
+      "featured": false
+    },
+    {
+      "id": 3,
+      "url": "assets/photos/press-1.jpeg",
+      "caption": "Primer plano con lentes",
+      "category": "prensa",
+      "featured": true
+    },
+    {
+      "id": 4,
+      "url": "assets/photos/press-2.jpeg",
+      "caption": "Campera amarilla sobre fondo rojo",
+      "category": "prensa",
+      "featured": false
+    },
+    {
+      "id": 5,
+      "url": "assets/photos/editorial-1.jpeg",
+      "caption": "Retrato sentado en estudio",
+      "category": "lifestyle",
+      "featured": false
+    },
+    {
+      "id": 6,
+      "url": "assets/photos/editorial-2.jpeg",
+      "caption": "Retrato de cuerpo entero",
+      "category": "lifestyle",
+      "featured": false
+    },
+    {
+      "id": 7,
+      "url": "assets/photos/editorial-3.jpeg",
+      "caption": "Retrato editorial sobre fondo rojo",
+      "category": "lifestyle",
+      "featured": false
+    },
+    {
+      "id": 8,
+      "url": "assets/photos/editorial-4.jpeg",
+      "caption": "Retrato horizontal en estudio",
+      "category": "lifestyle",
+      "featured": false
+    },
+    {
+      "id": 9,
+      "url": "assets/photos/editorial-5.jpeg",
+      "caption": "Detalle de la campera bordada",
+      "category": "lifestyle",
+      "featured": false
+    },
+    {
+      "id": 10,
+      "url": "assets/photos/show-1.jpeg",
+      "caption": "B-SIDE en cabina con láseres",
+      "category": "shows",
+      "featured": true
+    },
+    {
+      "id": 11,
+      "url": "assets/photos/show-2.jpeg",
+      "caption": "En cabina frente a una pantalla roja",
+      "category": "shows",
+      "featured": false
+    },
+    {
+      "id": 12,
+      "url": "assets/photos/show-3.jpeg",
+      "caption": "En escenario en Candyland",
+      "category": "shows",
+      "featured": false
+    },
+    {
+      "id": 13,
+      "url": "assets/photos/show-4.jpeg",
+      "caption": "Vista desde la cabina",
+      "category": "shows",
+      "featured": false
+    },
+    {
+      "id": 14,
+      "url": "assets/photos/show-5.jpeg",
+      "caption": "Escenario con visuales de vitrales",
+      "category": "shows",
+      "featured": false
+    },
+    {
+      "id": 15,
+      "url": "assets/photos/show-6.jpeg",
+      "caption": "Público frente a un escenario al aire libre",
+      "category": "shows",
+      "featured": false
+    }
+  ],
+  "music": [
+    {
+      "id": 1,
+      "title": "Set 01",
+      "type": "set",
+      "url": "https://on.soundcloud.com/zO65DMBm3jvosbRU6N",
+      "embedUrl": ""
+    },
+    {
+      "id": 2,
+      "title": "Set 02",
+      "type": "set",
+      "url": "https://on.soundcloud.com/sbyXqtR8YbiHzibpAy",
+      "embedUrl": ""
+    },
+    {
+      "id": 3,
+      "title": "Set 03",
+      "type": "set",
+      "url": "https://on.soundcloud.com/lyQEuJXTkcucFwDtOB",
+      "embedUrl": ""
+    },
+    {
+      "id": 4,
+      "title": "Set 04",
+      "type": "set",
+      "url": "https://on.soundcloud.com/6SI9N2hzNc9U2j1yX0",
+      "embedUrl": ""
+    }
+  ],
+  "presskit": {
+    "description": "Material para prensa, promotores y producción.",
+    "items": [
+      {
+        "id": 1,
+        "name": "Fotos de prensa HD",
+        "size": "Drive",
+        "format": "JPG",
+        "url": "https://drive.google.com/drive/folders/1-8fbpkg0Z8SzccPQ2lh7eYFiPFtZcgOO"
+      },
+      {
+        "id": 2,
+        "name": "Biografía oficial",
+        "size": "",
+        "format": "TXT",
+        "url": "assets/bio-dj-b-side.txt"
+      }
+    ]
+  },
+  "admin": {
+    "mode": "local-export"
+  }
+}
