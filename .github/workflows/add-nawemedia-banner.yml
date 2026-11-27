@@ -1,0 +1,48 @@
+name: Banner NAWEMEDIA en los EPK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/add-nawemedia-banner.yml']
+permissions:
+  contents: write
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Agregar banner y enlaces
+        run: |
+          python3 - <<'PY'
+          import shutil
+          from pathlib import Path
+          src = Path('file_00000000a968820e9ec684e80cc895e7.png')
+          if not src.exists():
+              raise SystemExit('Falta la imagen nueva en la raíz del repo')
+          BLOCK = r'''<section class="nawe-credit" aria-label="Diseñado por NAWEMEDIA"><a class="nawe-banner" href="https://www.nawemedia.com" target="_blank" rel="noopener"><img src="assets/nawemedia-banner.png" alt="NAWEMEDIA. Este EPK fue diseñado por NAWEMEDIA" loading="lazy" decoding="async"></a><nav class="nawe-links" aria-label="Contacto NAWEMEDIA"><a href="https://www.instagram.com/nawemedia.pro" target="_blank" rel="noopener">Instagram @nawemedia.pro</a><a href="https://www.instagram.com/minimbrenawel" target="_blank" rel="noopener">Instagram @minimbrenawel</a><a href="https://wa.me/541171638306" target="_blank" rel="noopener">WhatsApp +54 11 7163 8306</a><a href="mailto:nawemedia@gmail.com">nawemedia@gmail.com</a><a href="https://www.nawemedia.com" target="_blank" rel="noopener">www.nawemedia.com</a></nav></section>'''
+          CSS = r'''.nawe-credit{display:grid;gap:14px;margin:0 0 28px}.nawe-banner{display:block;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.18)}.nawe-banner img{display:block;width:100%;height:auto}.nawe-links{display:flex;flex-wrap:wrap;gap:10px}.nawe-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid rgba(255,255,255,.22);border-radius:9999px;color:#fff;background:rgba(255,255,255,.04);font:600 .78rem system-ui,sans-serif;text-decoration:none}.nawe-links a:hover{border-color:#fff}'''
+          for slug in ['dj-b-side', 'tamara-lastra']:
+              root = Path('djs') / slug
+              hp = root / 'index.html'
+              html = hp.read_text(encoding='utf-8')
+              if 'nawe-credit' in html:
+                  raise SystemExit('El banner ya existe en ' + slug)
+              if html.count('</style>') != 1 or html.count('<footer') != 1 or html.count('<a class="footer-by"') != 1:
+                  raise SystemExit('Footer inesperado en ' + slug)
+              shutil.copyfile(src, root / 'assets' / 'nawemedia-banner.png')
+              html = html.replace('</style>', CSS + '</style>', 1)
+              f = html.index('<footer')
+              k = html.index('<a class="footer-by"', f)
+              html = html[:k] + BLOCK + html[k:]
+              hp.write_text(html, encoding='utf-8')
+          PY
+      - name: Commit y autoeliminación
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- djs/dj-b-side djs/tamara-lastra
+          git rm -q --ignore-unmatch -- file_00000000a968820e9ec684e80cc895e7.png file_000000003f84820e900b04259335a97a.png
+          git rm -q -- .github/workflows/add-nawemedia-banner.yml
+          git commit -m 'Add NAWEMEDIA banner with contact links to EPKs'
+          git push origin HEAD:main
