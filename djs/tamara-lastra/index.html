@@ -213,6 +213,17 @@ iframe{display:block;width:100%;height:166px;border:0;margin-top:12px}
       "type": "set",
       "url": "https://soundcloud.com/tamara-guajardo-lastra/my-room-1",
       "embedUrl": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A2420184576&color=%2316db57&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"
+    },
+    {
+      "id": 3,
+      "title": "Candyland Super Bowl · B2B DJ B-SIDE",
+      "type": "set",
+      "url": "https://soundcloud.com/bruno_quero/candyland-super-bowl",
+      "embedUrl": "https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A1985404119&color=%2316db57&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false",
+      "collab": {
+        "name": "DJ B-SIDE",
+        "url": "https://www.brunosantino.com/"
+      }
     }
   ],
   "presskit": {
@@ -281,7 +292,7 @@ const presentCats=()=>[...new Set(EPK.gallery.filter(x=>url(x.url)).map(x=>x.cat
 function renderGallery(){return section('galeria','03','Press photos',`<div class="filters" id="filters" aria-label="Filtrar fotos"></div><div class="gallery" id="gallery"></div>`)}
 function fillGallery(){const cs=presentCats();if(category!=='all'&&!cs.includes(category))category='all';$('#filters').innerHTML=['all',...cs].map(v=>`<button class="btn" data-cat="${E(v)}" aria-pressed="${v===category}">${E(v==='all'?'Todas':catNames[v]||v)}</button>`).join('');visible=EPK.gallery.filter(x=>url(x.url)&&(category==='all'||x.category===category));$('#gallery').innerHTML=visible.map((x,i)=>`<button type="button" class="tile${x.featured?' feat':''}" data-photo="${i}" aria-label="Ampliar: ${E(x.caption)}">${image(x.url,x.caption,'photo')}<span>${E(x.caption)}</span></button>`).join('')||'<p class="muted">No hay fotos en esta categoría.</p>'}
 function embed(v){try{const u=new URL(url(v));return u.origin==='https://w.soundcloud.com'&&u.pathname==='/player/'&&u.searchParams.has('url')?u.href:''}catch{return ''}}
-function renderMusic(){return section('musica','04','Música',`<div class="two">${EPK.music.map((x,i)=>{const p=embed(x.embedUrl);return `<article class="card"><div class="row"><div><span class="acc">${idx(i)}</span> <strong style="color:#fff">${E(x.title)}</strong></div>${ext(x.url,'Abrir en SoundCloud')}</div>${p?`<iframe loading="lazy" title="SoundCloud: ${E(x.title)}" src="${E(p)}" allow="autoplay"></iframe>`:''}</article>`}).join('')||'<p class="muted">Aún no hay sets publicados.</p>'}</div>`)}
+function renderMusic(){return section('musica','04','Música',`<div class="two">${EPK.music.map((x,i)=>{const p=embed(x.embedUrl);return `<article class="card"><div class="row"><div><span class="acc">${idx(i)}</span> <strong style="color:#fff">${E(x.title)}</strong></div><div class="actions">${ext(x.url,'Abrir en SoundCloud')}${x.collab?ext(x.collab.url,'EPK de '+x.collab.name):''}</div></div>${p?`<iframe loading="lazy" title="SoundCloud: ${E(x.title)}" src="${E(p)}" allow="autoplay"></iframe>`:''}</article>`}).join('')||'<p class="muted">Aún no hay sets publicados.</p>'}</div>`)}
 function renderPressKit(){return section('presskit','05','Press Kit',`<p>${E(EPK.presskit.description)}</p><div class="stack">${EPK.presskit.items.filter(x=>url(x.url)).map((x,i)=>`<article class="card row"><div><span class="acc">${idx(i)}</span> <strong style="color:#fff">${E(x.name)}</strong> <span class="muted">(${[x.format,x.size].filter(Boolean).map(E).join(' · ')})</span></div>${ext(x.url,'Acceder al material')}</article>`).join('')}</div>`)}
 function renderBooking(){const a=EPK.artist,mail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.contact)?`<a class="btn primary" href="mailto:${E(a.contact)}">Email de booking</a>`:'', wa=String(a.whatsapp).replace(/\D/g,'');return section('booking','06','Booking',`<div class="two"><div><p>Consultas de contratación, prensa y producción.</p><div class="actions">${mail}${wa.length>=8?ext('https://wa.me/'+wa,'WhatsApp'):''}</div></div><div>${a.contact?`<ul class="list"><li class="li"><span class="i">${idx(0)}</span><span>${E(a.contact)}</span></li>${a.whatsapp?`<li class="li"><span class="i">${idx(1)}</span><span>${E(a.whatsapp)}</span></li>`:''}</ul>`:''}</div></div><div class="bar"><span class="url">${E(siteHost())}</span><div class="soc">${socialLinks()}</div><span class="tag">${E(handle())}</span></div>`)}
 let observer;
