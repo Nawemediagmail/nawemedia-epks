@@ -1,0 +1,80 @@
+name: Descargar librerías de animación
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/vendor-animation-libs.yml']
+permissions:
+  contents: write
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar y ordenar las librerías
+        run: |
+          set -e
+          dest="$GITHUB_WORKSPACE/vendor/animation"
+          tmp=$(mktemp -d)
+          cd "$tmp"
+          npm pack gsap lenis three --silent
+          for p in gsap lenis three; do
+            mkdir "x-$p"
+            tar -xzf "$p"-[0-9]*.tgz -C "x-$p" --strip-components=1
+          done
+          mkdir -p "$dest/gsap" "$dest/lenis" "$dest/three"
+          cp x-gsap/dist/*.min.js "$dest/gsap/"
+          cp x-lenis/dist/. -r "$dest/lenis/"
+          cp x-three/build/three.module.min.js "$dest/three/"
+          cp x-three/build/three.core.min.js "$dest/three/" || true
+          for p in gsap lenis three; do
+            cp x-$p/LICENSE* "$dest/$p/" || true
+          done
+          find "$dest" -name '*.map' -delete
+          test -f "$dest/gsap/gsap.min.js"
+          test -f "$dest/gsap/ScrollTrigger.min.js"
+          test -f "$dest/three/three.module.min.js"
+          cd "$GITHUB_WORKSPACE"
+          export TMP_DIR="$tmp"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          tmp = Path(os.environ['TMP_DIR'])
+          info = {}
+          for p in ['gsap', 'lenis', 'three']:
+              pkg = json.loads((tmp / ('x-' + p) / 'package.json').read_text(encoding='utf-8'))
+              lic = pkg.get('license')
+              info[p] = (pkg.get('version'), lic if isinstance(lic, str) else str(lic))
+          lines = [
+              '# Librerías de animación para los EPK',
+              '',
+              'Copias locales (sin CDN) para usar en los EPK de NAWEMEDIA. Se descargaron de npm.',
+              '',
+              '| Librería | Versión | Licencia | Carpeta |',
+              '|---|---|---|---|',
+          ]
+          for p in ['gsap', 'lenis', 'three']:
+              lines.append('| ' + p + ' | ' + str(info[p][0]) + ' | ' + info[p][1] + ' | vendor/animation/' + p + '/ |')
+          lines += [
+              '',
+              '## Cómo usarlas',
+              '',
+              '- GSAP: cargar gsap.min.js y después ScrollTrigger.min.js, SplitText.min.js u otros plugins (todos incluidos en gsap/).',
+              '- Lenis: cargar lenis.min.js y lenis.css, y sincronizarlo con ScrollTrigger.',
+              '- Three.js: es un módulo ES; se importa con <script type="module">. Usar solo en el hero y desactivarlo en celulares lentos.',
+              '- Copiar los archivos a la carpeta assets/ del EPK que los use para que el sitio quede autocontenido.',
+              '',
+              '## Licencias',
+              '',
+              '- GSAP usa la licencia "no charge" de Webflow: gratis, también para uso comercial, incluidos SplitText y MorphSVG. No se puede usar dentro de herramientas que permitan crear animaciones visuales sin código y compitan con Webflow. https://gsap.com/standard-license/',
+              '- Lenis y Three.js son MIT. Mantener los archivos LICENSE de cada carpeta.',
+          ]
+          Path('vendor/animation/README.md').write_text(chr(10).join(lines) + chr(10), encoding='utf-8')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- vendor/animation
+          git rm -q -- .github/workflows/vendor-animation-libs.yml
+          git commit -m 'Add GSAP, Lenis and Three.js local copies in vendor/animation'
+          git push origin HEAD:main
